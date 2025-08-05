@@ -153,11 +153,20 @@ const uploadFiles = async (selectedFiles) => {
 }
 
 const downloadFile = async (docId, fileName) => {
+  if (!docId || !fileName) {
+    alert('Invalid document ID or file name')
+    return
+  }
+  console.log(`Downloading file: ${fileName} (ID: ${docId})`)
+  if (!confirm(`Are you sure you want to download ${fileName}?`)) return  
   try {
     const response = await axios.get(`${BASE_URL}/api/documents/download/${docId}`, {
       responseType: 'blob'
     })
-    const url = window.URL.createObjectURL(new Blob([response.data]))
+    if (!response.data || !(response.data instanceof Blob)) {
+      throw new Error('Invalid file data received from server')
+    }
+    const url = window.URL.createObjectURL(response.data)
     const link = document.createElement('a')
     link.href = url
     link.setAttribute('download', fileName)
@@ -199,10 +208,20 @@ const formatDate = (date) => {
   })
 }
 
-const getFileIcon = (fileName) => {
-  return fileName.endsWith('.pdf') ? 'fas fa-file-pdf' : 'fas fa-file-word'
-}
+// const getFileIcon = (fileName) => {
+//   return fileName.endsWith('.pdf') ? 'fas fa-file-pdf' : 'fas fa-file-word'
+// }
+// const getFileIcon = (fileName) => {
+// if (!fileName || typeof fileName !== 'string') {
+//   return 'fas fa-file'; // default icon
+//   }
+//   return fileName.endsWith('.pdf') ? 'fas fa-file-pdf' : 'fas fa-file-word';
+// }
 
+const getFileIcon = (fileName) => {
+  if (!fileName || typeof fileName !== 'string') return 'fas fa-file';
+  return fileName.endsWith('.pdf') ? 'fas fa-file-pdf' : 'fas fa-file-word';
+}
 onMounted(async () => {
   try {
     const response = await axios.get(`${BASE_URL}/api/documents/metadata`)
